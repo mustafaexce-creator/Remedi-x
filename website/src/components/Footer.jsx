@@ -1,45 +1,44 @@
 import { Mail, Phone, MapPin } from 'lucide-react';
 
+const FOOTER_LINKS = [
+  { label: 'Contract AE', href: '#service-ae' },
+  { label: 'Contract SDR', href: '#service-sdr' },
+  { label: 'GTM Development', href: '#service-gtm' },
+  { label: 'Conversational Selling', href: '#conversational-selling' },
+  { label: 'Who We Serve', href: '#icp' },
+  { label: 'Cost Calculator', href: '#calculator' },
+  { label: 'About', href: '#about' },
+  { label: 'Contact', href: '#contact' },
+];
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
-  const links = [
-    { label: 'Services', href: '#services' },
-    { label: 'Why Us', href: '#why' },
-    { label: 'Our Work', href: '#work' },
-    { label: 'Contact', href: '#contact' },
-  ];
-
   return (
-    <footer className="relative border-t border-border/30 bg-navy/30">
+    <footer className="bg-navy-deep text-white border-t border-white/10">
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
           {/* Brand */}
           <div>
-            <a href="#" className="inline-block mb-5">
-              <img
-                src="/remedix-logo.svg"
-                alt="Remedi-X Solutions"
-                className="h-10"
-              />
+            <a href="#" className="inline-block mb-5 bg-white rounded-xl px-3 py-2">
+              <img src="/remedix-logo.svg" alt="Remedi-X Solutions" className="h-8" />
             </a>
-            <p className="text-text-secondary text-sm leading-relaxed max-w-xs">
-              Turn missed opportunities into customers with professional websites,
-              AI chatbots, and smart business automations.
+            <p className="text-slate-300 text-sm leading-relaxed max-w-xs">
+              Founder-led Contract AE, Contract SDR, and GTM execution for established AI, SaaS, and cybersecurity companies targeting SMB and mid-market accounts.
             </p>
           </div>
 
-          {/* Quick Links */}
+          {/* Navigation */}
           <div>
-            <h4 className="font-heading text-sm font-bold text-text-primary uppercase tracking-wider mb-5">
-              Quick Links
+            <h4 className="font-heading text-xs font-bold text-purple-light uppercase tracking-widest mb-5">
+              Navigation
             </h4>
-            <ul className="flex flex-col gap-3">
-              {links.map((link) => (
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+              {FOOTER_LINKS.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    className="text-sm text-text-secondary hover:text-purple-light transition-colors duration-300"
+                    className="text-sm text-slate-300 hover:text-white transition-colors"
                   >
                     {link.label}
                   </a>
@@ -48,35 +47,46 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Contact Info */}
+          {/* Contact */}
           <div>
-            <h4 className="font-heading text-sm font-bold text-text-primary uppercase tracking-wider mb-5">
+            <h4 className="font-heading text-xs font-bold text-purple-light uppercase tracking-widest mb-5">
               Get In Touch
             </h4>
-            <ul className="flex flex-col gap-4">
+            <ul className="space-y-3.5">
               <li className="flex items-center gap-3">
-                <Mail size={16} className="text-purple flex-shrink-0" />
-                <span className="text-sm text-text-secondary">Mamoon@remedixsolutions.com</span>
+                <Mail size={16} className="text-purple-light shrink-0" />
+                <a
+                  href="mailto:Mamoon@remedixsolutions.com"
+                  className="text-sm text-slate-300 hover:text-white transition-colors"
+                >
+                  Mamoon@remedixsolutions.com
+                </a>
               </li>
               <li className="flex items-center gap-3">
-                <Phone size={16} className="text-purple flex-shrink-0" />
-                <a href="tel:+18455227481" className="text-sm text-text-secondary hover:text-purple-light transition-colors">+1 (845) 522-7481</a>
+                <Phone size={16} className="text-purple-light shrink-0" />
+                <a
+                  href="tel:+18455227481"
+                  className="text-sm text-slate-300 hover:text-white transition-colors"
+                >
+                  +1 (845) 522-7481
+                </a>
               </li>
               <li className="flex items-center gap-3">
-                <MapPin size={16} className="text-purple flex-shrink-0" />
-                <span className="text-sm text-text-secondary">Remote — Serving businesses everywhere</span>
+                <MapPin size={16} className="text-purple-light shrink-0" />
+                <span className="text-sm text-slate-300">
+                  Remote — Serving B2B Tech Companies
+                </span>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Divider */}
-        <div className="border-t border-border/20 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-text-muted">
+        <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-slate-400">
             &copy; {currentYear} Remedi-X Solutions. All rights reserved.
           </p>
-          <p className="text-xs text-text-muted">
-            Designed with <span className="text-purple">♥</span> by Remedi-X
+          <p className="text-xs text-slate-400">
+            Conversational Selling • Full-Cycle Sales Execution
           </p>
         </div>
       </div>
