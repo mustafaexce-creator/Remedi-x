@@ -1,5 +1,5 @@
-import { useState, useMemo, useRef } from 'react';
-import { AlertTriangle, Target, RotateCcw } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { AlertTriangle, Target, RotateCcw, Pencil, Check } from 'lucide-react';
 
 const W2_COSTS = [
   'Base salary and commissions',
@@ -101,7 +101,7 @@ function formatRampPhrase(months) {
 }
 
 export default function CostComparison() {
-  const contractBudgetInputRef = useRef(null);
+  const [isEditingContractCard, setIsEditingContractCard] = useState(false);
   const [activeRole, setActiveRole] = useState('AE');
   const [stateByRole, setStateByRole] = useState(() => ({
     AE: { ...ROLE_DEFAULTS.AE },
@@ -383,10 +383,11 @@ export default function CostComparison() {
             </div>
 
             {/* Two-Column Inputs & Results */}
-            <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* Left Column: Inputs */}
-              <div className="lg:col-span-7 space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+              {/* Left Column: Inputs + Cost Difference & Disclaimer */}
+              <div className="lg:col-span-7 flex flex-col justify-between gap-6">
+                <div className="space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
                     <label htmlFor="calc-base" className="block text-xs font-semibold text-[#334155] mb-1.5">
                       Annual Base Salary ($)
@@ -519,47 +520,40 @@ export default function CostComparison() {
                   </div>
                 </div>
 
-                {/* Hypothetical Contract Budget Input */}
-                <div className="pt-1">
-                  <label htmlFor="calc-contract-total" className="block text-xs font-semibold text-[#334155] mb-1.5">
-                    Hypothetical Contract {activeRole} Budget ($)
-                  </label>
-                  <input
-                    ref={contractBudgetInputRef}
-                    id="calc-contract-total"
-                    type="number"
-                    min="0"
-                    step="1000"
-                    placeholder="Enter optional comparison budget"
-                    value={currentInputs.contractBudget}
-                    onChange={handleNumberInput('contractBudget')}
-                    onBlur={handleNumberBlur('contractBudget')}
-                    className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20"
-                  />
-                  <p className="mt-1.5 text-xs text-[#64748B] leading-relaxed">
-                    Enter an estimated total contract budget for the selected evaluation period, including commissions and expenses. This is not a Remedi-X quote.
-                  </p>
+                  {/* Replacement Cost Checkbox */}
+                  <div className="pt-1">
+                    <label htmlFor="checkbox-replacement" className="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                      <input
+                        id="checkbox-replacement"
+                        type="checkbox"
+                        checked={currentInputs.includeReplacement}
+                        onChange={(e) => updateField('includeReplacement', e.target.checked)}
+                        className="w-4 h-4 rounded border-[#CBD5E1] accent-[#7C3AED]"
+                      />
+                      <span className="text-sm font-medium text-[#1E293B]">
+                        Include additional replacement hiring costs
+                      </span>
+                    </label>
+                  </div>
                 </div>
 
-                {/* Replacement Cost Checkbox */}
-                <div className="pt-1">
-                  <label htmlFor="checkbox-replacement" className="inline-flex items-center gap-2.5 cursor-pointer select-none">
-                    <input
-                      id="checkbox-replacement"
-                      type="checkbox"
-                      checked={currentInputs.includeReplacement}
-                      onChange={(e) => updateField('includeReplacement', e.target.checked)}
-                      className="w-4 h-4 rounded border-[#CBD5E1] accent-[#7C3AED]"
-                    />
-                    <span className="text-sm font-medium text-[#1E293B]">
-                      Include additional replacement hiring costs
-                    </span>
-                  </label>
+                {/* Estimated Cost Difference & Disclaimer Card */}
+                <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 space-y-3">
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-2 h-2 rounded-full bg-[#7C3AED] shrink-0 mt-1.5" />
+                    <div className="text-xs sm:text-[13px] leading-relaxed">
+                      <span className="font-semibold text-[#0F172A]">Estimated Cost Difference: </span>
+                      <span className="text-[#475569]">{estimates.costDifferenceText}</span>
+                    </div>
+                  </div>
+                  <p className="pt-2.5 border-t border-[#E2E8F0] text-xs text-[#64748B] leading-relaxed">
+                    All figures are illustrative estimates based on your inputs. Sales capacity, responsibilities, compensation and performance may differ between permanent and contract engagements.
+                  </p>
                 </div>
               </div>
 
               {/* Right Column: Results */}
-              <div className="lg:col-span-5 space-y-5">
+              <div className="lg:col-span-5 flex flex-col justify-between gap-5">
                 {/* W-2 Summary Card */}
                 <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6">
                   <p className="text-xs font-bold tracking-[0.12em] uppercase text-[#7C3AED]">
@@ -606,45 +600,91 @@ export default function CostComparison() {
                   </dl>
                 </div>
 
-                {/* Dark Navy Contract Budget Card */}
+                {/* Dark Navy Contract Budget Card — Directly Editable */}
                 <div
-                  onClick={() => contractBudgetInputRef.current?.focus()}
+                  onClick={() => {
+                    if (!isEditingContractCard) setIsEditingContractCard(true);
+                  }}
                   role="button"
-                  tabIndex={0}
+                  tabIndex={isEditingContractCard ? -1 : 0}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
+                    if (!isEditingContractCard && (e.key === 'Enter' || e.key === ' ')) {
                       e.preventDefault();
-                      contractBudgetInputRef.current?.focus();
+                      setIsEditingContractCard(true);
                     }
                   }}
-                  className="rounded-2xl bg-[#0F1322] border border-[#1E263B] hover:border-[#7C3AED]/60 p-6 text-white transition cursor-pointer"
+                  className={`rounded-2xl bg-[#0F1322] p-6 text-white transition cursor-pointer ${
+                    isEditingContractCard
+                      ? 'border-2 border-[#7C3AED] shadow-[0_0_0_4px_rgba(124,58,237,0.18)]'
+                      : 'border border-[#1E263B] hover:border-[#7C3AED]/60'
+                  }`}
                 >
-                  <p className="text-xs font-bold tracking-[0.12em] uppercase text-[#C4B5FD]">
-                    HYPOTHETICAL CONTRACT {activeRole} BUDGET ({estimates.durationUpper})
-                  </p>
-                  <p className="mt-2 font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                    {estimates.validBudget !== null
-                      ? formatCurrency(estimates.validBudget)
-                      : 'Budget not entered'}
-                  </p>
-                  <p className="mt-2 text-xs text-[#94A3B8] leading-relaxed">
-                    {estimates.validBudget !== null
-                      ? 'Actual pricing is determined during discovery.'
-                      : 'Click here or enter a comparison budget on the left. Actual pricing is determined during discovery.'}
-                  </p>
-                </div>
-
-                {/* Estimated Cost Difference & Disclaimer Card */}
-                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
-                  <div className="flex items-start gap-2.5">
-                    <span className="w-2 h-2 rounded-full bg-[#7C3AED] shrink-0 mt-1.5" />
-                    <div className="text-xs sm:text-[13px] leading-relaxed">
-                      <span className="font-semibold text-[#0F172A]">Estimated Cost Difference: </span>
-                      <span className="text-[#475569]">{estimates.costDifferenceText}</span>
-                    </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold tracking-[0.12em] uppercase text-[#C4B5FD]">
+                      HYPOTHETICAL CONTRACT {activeRole} BUDGET ({estimates.durationUpper})
+                    </p>
+                    {!isEditingContractCard && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A855F7] bg-[#23193B] border border-[#3B2667] rounded-full px-2.5 py-0.5 shrink-0">
+                        <Pencil size={11} />
+                        {estimates.validBudget !== null ? 'Edit' : 'Enter'}
+                      </span>
+                    )}
                   </div>
-                  <p className="pt-2.5 border-t border-[#F1F5F9] text-xs text-[#64748B] leading-relaxed">
-                    All figures are illustrative estimates based on your inputs. Sales capacity, responsibilities, compensation and performance may differ between permanent and contract engagements.
+
+                  {isEditingContractCard ? (
+                    <div className="mt-3 flex items-center gap-2 rounded-xl bg-[#161D30] border border-[#3B2667] focus-within:border-[#8B3DFF] focus-within:ring-2 focus-within:ring-[#8B3DFF]/30 px-3.5 py-2.5">
+                      <span className="font-heading text-xl sm:text-2xl font-extrabold text-[#A855F7] select-none">
+                        $
+                      </span>
+                      <input
+                        id="calc-contract-card-input"
+                        type="number"
+                        min="0"
+                        step="1000"
+                        autoFocus
+                        placeholder="Enter budget"
+                        value={currentInputs.contractBudget}
+                        onChange={handleNumberInput('contractBudget')}
+                        onBlur={() => {
+                          handleNumberBlur('contractBudget')();
+                          setIsEditingContractCard(false);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === 'Escape') {
+                            e.preventDefault();
+                            handleNumberBlur('contractBudget')();
+                            setIsEditingContractCard(false);
+                          }
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-full bg-transparent font-heading text-xl sm:text-2xl font-extrabold tracking-tight text-white placeholder:text-slate-500 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      />
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleNumberBlur('contractBudget')();
+                          setIsEditingContractCard(false);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] px-3 py-1.5 text-xs font-semibold text-white transition shrink-0 cursor-pointer"
+                      >
+                        <Check size={13} />
+                        Done
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="mt-2 font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                      {estimates.validBudget !== null
+                        ? formatCurrency(estimates.validBudget)
+                        : 'Budget not entered'}
+                    </p>
+                  )}
+
+                  <p className="mt-2.5 text-xs text-[#94A3B8] leading-relaxed">
+                    {isEditingContractCard
+                      ? 'Enter a hypothetical total budget for this period (not a Remedi-X quote).'
+                      : 'Actual pricing is determined during discovery. Not a Remedi-X quote.'}
                   </p>
                 </div>
               </div>
