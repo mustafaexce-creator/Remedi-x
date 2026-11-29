@@ -1,63 +1,106 @@
-import { UserCheck, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 
 const EXPERIENCE_AREAS = [
-  'Cold calling and phone-first business development',
-  'SMB and mid-market selling',
-  'Multichannel outbound prospecting',
-  'GTM execution and market development',
-  'Engagement with C-suite executives and operations leaders',
-  'Understanding operational workflows and bottlenecks',
-  'Consultative discovery and product demonstrations',
-  'Stakeholder management and complex buying processes',
-  'Advancing opportunities throughout the sales cycle',
-  'Implementation requirements and customer expectations',
+  'High-volume cold calling and business development',
+  'Full-cycle and consultative selling',
+  'GTM strategy and new market development',
+  'Selling AI, cybersecurity and insurance solutions',
+  'C-suite and operational decision-maker engagement',
+  'Product demonstrations and business case development',
+  'Managing multiple stakeholders and complex buying processes',
+  'Opportunity development, negotiation and closing',
+];
+
+const ACCOMPLISHMENTS = [
+  {
+    metric: '$500K',
+    title: 'Closed Revenue Contribution',
+    detail: 'Within 90 days at Unitary.AI',
+  },
+  {
+    metric: '$15K–$70K',
+    title: 'Annual Contract Values',
+    detail: 'Across the last four years of B2B sales',
+  },
+  {
+    metric: '100%+',
+    title: 'Quota Attainment',
+    detail: 'Over the last four years in B2B sales',
+  },
 ];
 
 export default function About() {
   return (
-    <section id="about" className="py-24 bg-navy border-t border-navy-lighter/80">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Column */}
-          <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple/10 border border-purple/20 text-xs font-semibold text-purple mb-5">
-              <UserCheck size={14} />
+    <section id="about" className="py-20 lg:py-24 bg-[#F8FAFC] border-t border-navy-lighter/80">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        {/* Two-Column Founder Narrative & Core Sales Experience */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left Column (7 cols) */}
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#8B3DFF]">
               Founder-Led Sales Execution
-            </div>
-
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-navy-deep leading-tight mb-5">
-              10 Years of Sales Experience. Built Around Understanding the Business.
+            </p>
+            <h2 className="mt-3 font-heading text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-[#0F172A] leading-[1.15]">
+              10 Years in Sales. From Prospecting to Close.
             </h2>
 
-            <p className="text-base text-text-secondary leading-relaxed mb-4">
-              Remedi-X was founded around a straightforward approach to selling: understand the customer&apos;s business, uncover the problem, and demonstrate how a solution can address it.
-            </p>
+            <div className="mt-5 space-y-4 text-[15px] sm:text-base text-[#475569] leading-relaxed">
+              <p>
+                Remedi-X Solutions was founded by Mamoon Mahdi, bringing 10 years of sales experience, including seven years of cold calling, across mortgage lending, insurance, cybersecurity and AI solutions.
+              </p>
+              <p>
+                His experience ranges from high-volume outbound prospecting to consultative selling, product demonstrations and managing complex B2B sales opportunities.
+              </p>
+              <p>
+                Every engagement is managed directly by the founder, from understanding your product and developing the sales approach to carrying out the agreed responsibilities.
+              </p>
+            </div>
+          </div>
 
-            <p className="text-base text-text-secondary leading-relaxed mb-4">
-              Our founder brings 10 years of hands-on B2B sales experience across cybersecurity, InsurTech, AI solutions, and B2B technology—engaging directly with C-suite executives, operations leaders, and department stakeholders.
-            </p>
+          {/* Right Column (5 cols) */}
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+            <h3 className="font-heading text-lg font-bold text-[#0F172A]">
+              Core Sales Experience
+            </h3>
+            <ul className="mt-5 space-y-3">
+              {EXPERIENCE_AREAS.map((area) => (
+                <li key={area} className="flex items-start gap-2.5">
+                  <CheckCircle2 size={18} className="text-[#8B3DFF] shrink-0 mt-0.5" />
+                  <span className="text-[14px] text-[#334155] leading-snug">{area}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
 
-            <p className="text-base text-text-secondary leading-relaxed">
-              Rooted in SPIN Selling and MEDDPICC principles, our approach recognizes that selling a solution means more than demonstrating product capabilities. It requires understanding what happens inside a customer&apos;s organization, the operational changes required for adoption, how different stakeholders are affected, and what the customer expects after implementation. We focus on communicating business value, not simply technical features.
+        {/* Three-Column Professional Sales Accomplishments Row */}
+        <div className="mt-10 bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+          <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 pb-6 border-b border-[#E2E8F0]">
+            <h3 className="font-heading text-base sm:text-lg font-bold text-[#0F172A]">
+              Professional Sales Accomplishments
+            </h3>
+            <p className="text-xs text-[#64748B]">
+              Prior career results achieved by Mamoon Mahdi—not Remedi-X client results.
             </p>
           </div>
 
-          {/* Right Column */}
-          <div className="lg:col-span-6 bg-white rounded-3xl p-8 border border-navy-lighter shadow-2xs">
-            <h3 className="font-heading text-lg font-bold text-navy-deep mb-2">
-              Core Operating Experience
-            </h3>
-            <p className="text-sm text-text-secondary mb-6">
-              Direct, founder-led execution across the full B2B revenue cycle:
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {EXPERIENCE_AREAS.map((area) => (
-                <div key={area} className="flex items-start gap-2.5">
-                  <CheckCircle2 size={16} className="text-purple shrink-0 mt-0.5" />
-                  <span className="text-sm text-navy-deep leading-snug">{area}</span>
-                </div>
-              ))}
-            </div>
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            {ACCOMPLISHMENTS.map((item) => (
+              <div
+                key={item.title}
+                className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-6"
+              >
+                <p className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-[#7C3AED]">
+                  {item.metric}
+                </p>
+                <p className="mt-2 text-sm font-bold text-[#0F172A]">
+                  {item.title}
+                </p>
+                <p className="mt-1 text-xs sm:text-[13px] text-[#475569] leading-relaxed">
+                  {item.detail}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </div>

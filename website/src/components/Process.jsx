@@ -6,71 +6,69 @@ const PROCESS_STEPS = [
     icon: Search,
     title: 'Understand',
     description:
-      'Learn about your product, existing customers, sales process, previous outreach efforts, pricing, and historical sales results. Understand what has been tried, what happened, and what you want to accomplish.',
+      "Learn your product, pricing, competitors, buyer profiles and implementation needs. Review previous sales efforts, when available, to understand what has and hasn't worked.",
   },
   {
     number: '02',
     icon: Crosshair,
-    title: 'Identify',
+    title: 'Prepare',
     description:
-      'Determine the best product or service to focus on, identify the relevant customer segment, and select the buyers most likely to experience the problem being solved—narrowing multi-product portfolios into a focused campaign.',
+      'Identify target accounts and buyers, develop messaging, prepare campaigns and set up the CRM, outreach tools and product resources needed to start selling.',
   },
   {
     number: '03',
     icon: Rocket,
     title: 'Execute',
     description:
-      'Conduct account research, cold calling, email outreach, custom sequences, LinkedIn prospecting, consultative discovery, product demonstrations, and active opportunity management.',
+      'Conduct outreach, engage buyers, develop and manage opportunities, and carry out the agreed sales responsibilities.',
   },
   {
     number: '04',
     icon: LineChart,
     title: 'Measure & Refine',
     description:
-      'Track campaign activity, buyer conversations, qualified opportunities, conversion rates, pipeline, and attributable revenue. Identify what works, what doesn’t, and why—refining the approach with real market feedback.',
+      "Review sales activity, buyer feedback, conversion rates, pipeline and revenue. Keep what works, identify barriers and adjust what doesn't.",
   },
 ];
 
 export default function Process() {
   return (
-    <section id="process" className="py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="max-w-3xl mb-14">
-          <p className="text-xs font-bold uppercase tracking-widest text-purple mb-3">
+    <section id="process" className="py-20 lg:py-24 bg-[#F8FAFC]">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="max-w-3xl">
+          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#8B3DFF]">
             Our Process
           </p>
-          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-navy-deep leading-tight mb-4">
-            Understand. Execute. Measure. Refine.
+          <h2 className="mt-3 font-heading text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-[#0F172A] leading-[1.15]">
+            Understand. Prepare. Execute. Refine.
           </h2>
-          <p className="text-base sm:text-lg text-text-secondary leading-relaxed">
-            Every engagement is structured around hands-on sales execution—not an employee training program or theoretical playbook.
+          <p className="mt-4 text-base sm:text-lg text-[#475569] leading-relaxed">
+            Every engagement starts with learning your business and determining how we can contribute to your sales goals.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {PROCESS_STEPS.map((step) => {
             const Icon = step.icon;
             return (
               <div
                 key={step.number}
-                className="rounded-3xl border border-navy-lighter bg-navy/40 p-7 flex flex-col justify-between hover:border-purple/30 transition-colors"
+                className="bg-white rounded-2xl border border-[#E2E8F0] p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="w-11 h-11 rounded-2xl bg-purple/10 text-purple flex items-center justify-center">
-                      <Icon size={21} />
-                    </div>
-                    <span className="font-heading text-2xl font-extrabold text-purple/30">
-                      {step.number}
-                    </span>
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-xl bg-[#F5F0FF] flex items-center justify-center text-[#8B3DFF]">
+                    <Icon size={17} />
                   </div>
-                  <h3 className="font-heading text-xl font-bold text-navy-deep mb-3">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm text-text-secondary leading-relaxed">
-                    {step.description}
-                  </p>
+                  <span className="text-sm font-semibold text-[#CBD5E1] tracking-wider">
+                    {step.number}
+                  </span>
                 </div>
+                <h3 className="mt-6 font-heading text-lg font-bold text-[#0F172A]">
+                  {step.title}
+                </h3>
+                <p className="mt-2.5 text-[14.5px] text-[#475569] leading-relaxed">
+                  {step.description}
+                </p>
               </div>
             );
           })}

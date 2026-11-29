@@ -19,8 +19,8 @@
   --color-text-muted: #64748b;
   --color-border: rgba(145, 71, 255, 0.16);
 
-  --font-family-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  --font-family-body: 'Inter', system-ui, sans-serif;
+  --font-family-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* Base styles */
@@ -91,4 +91,9 @@ body {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(12px);
+}
+
+/* Ensure Calendly overlays always sit above fixed navbar */
+.calendly-overlay {
+  z-index: 9999 !important;
 }

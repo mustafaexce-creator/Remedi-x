@@ -1,145 +1,259 @@
 import { useState, useMemo } from 'react';
-import { Calculator, DollarSign, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import { AlertTriangle, Target, RotateCcw } from 'lucide-react';
 
 const W2_COSTS = [
-  'Base salary',
-  'Sales commissions',
+  'Base salary and commissions',
   'Employer payroll taxes',
-  'Health insurance',
-  'Retirement contributions',
-  'Other employer benefits',
+  'Health insurance and employee benefits',
   'Recruiting and hiring expenses',
   'Sales technology and equipment',
-  'Onboarding',
-  'Training and ramp time',
-  'Leadership and management resources',
+  'Onboarding and ramp time',
+  'Training and management resources',
 ];
 
 const REPLACEMENT_COSTS = [
-  'Additional recruitment expenses',
-  'Leadership time spent interviewing replacements',
+  'Additional recruiting expenses',
+  'Leadership time spent interviewing',
   'Vacant territory or account coverage',
-  'Onboarding a replacement',
-  'Ramp time before reaching expected productivity',
-  'Possible pipeline disruption',
-  'Potential delays in opportunities already in progress',
-  'Customer or prospect relationship transitions',
+  'Replacement onboarding and ramp time',
+  'Potential pipeline disruption',
+  'Delays in active sales opportunities',
+  'Customer and prospect relationship transitions',
 ];
 
 const CONTRACT_BENEFITS = [
   'Flexible selling capacity',
-  'Reduced permanent hiring commitments',
+  'Defined scope and responsibilities',
+  'No permanent hiring commitment',
   'Less recruitment administration',
-  'Defined engagement periods',
-  'Ability to test new markets before expanding headcount',
-  'Clear scope and accountability',
-  'Ability to adjust capacity as business needs change',
-  'Potentially lower fixed overhead',
-  'Reduced exposure to repeated permanent hiring cycles',
+  'Ability to test new products and markets',
+  'Clear performance tracking and reporting',
+  'Capacity that adjusts to business needs',
 ];
+
+const MIN_EVAL_MONTHS = 1;
+
+const ROLE_DEFAULTS = {
+  AE: {
+    baseSalary: 85000,
+    variableComp: 65000,
+    benefits: 14000,
+    payrollTaxPct: 10,
+    recruitingCost: 12000,
+    onboardingCost: 6000,
+    rampMonths: 3,
+    evalMonths: 12,
+    contractBudget: '',
+    includeReplacement: false,
+  },
+  SDR: {
+    baseSalary: 55000,
+    variableComp: 20000,
+    benefits: 14000,
+    payrollTaxPct: 10,
+    recruitingCost: 8000,
+    onboardingCost: 4000,
+    rampMonths: 2,
+    evalMonths: 12,
+    contractBudget: '',
+    includeReplacement: false,
+  },
+};
+
+function sanitizeNonNegative(value, fallback = 0) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num < 0) return fallback;
+  return num;
+}
+
+function sanitizeEvalMonths(value) {
+  if (value === '' || value === null || value === undefined) return MIN_EVAL_MONTHS;
+  const num = Number(value);
+  if (!Number.isFinite(num) || num < MIN_EVAL_MONTHS) return MIN_EVAL_MONTHS;
+  return num;
+}
+
+function parseValidBudget(rawValue) {
+  if (rawValue === null || rawValue === undefined) return null;
+  const trimmed = String(rawValue).trim();
+  if (trimmed === '') return null;
+  const num = Number(trimmed);
+  if (!Number.isFinite(num) || num < 0) return null;
+  return num;
+}
 
 function formatCurrency(value) {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
     maximumFractionDigits: 0,
-  }).format(value);
+  }).format(Math.round(value));
+}
+
+function formatMonthsLabel(months) {
+  const rounded = Math.round(months * 100) / 100;
+  return `${rounded} ${rounded === 1 ? 'MONTH' : 'MONTHS'}`;
+}
+
+function formatRampPhrase(months) {
+  const rounded = Math.round(months * 100) / 100;
+  return `${rounded}-${rounded === 1 ? 'month' : 'months'} ramp`;
 }
 
 export default function CostComparison() {
-  const [inputs, setInputs] = useState({
-    baseSalary: 85000,
-    onTargetCommission: 65000,
-    benefitsAnnual: 14000,
-    payrollTaxRate: 10,
-    recruitingCost: 12000,
-    onboardingCost: 6000,
-    rampMonths: 3,
-    replacementCost: 18000,
-    includeReplacement: false,
-    hypotheticalContractTotal: 60000,
-    durationMonths: 12,
-  });
+  const [activeRole, setActiveRole] = useState('AE');
+  const [stateByRole, setStateByRole] = useState(() => ({
+    AE: { ...ROLE_DEFAULTS.AE },
+    SDR: { ...ROLE_DEFAULTS.SDR },
+  }));
 
-  const handleNumberChange = (field) => (e) => {
-    const val = Math.max(0, Number(e.target.value) || 0);
-    setInputs((prev) => ({ ...prev, [field]: val }));
+  const currentInputs = stateByRole[activeRole];
+
+  const updateField = (field, rawValue) => {
+    setStateByRole((prev) => ({
+      ...prev,
+      [activeRole]: {
+        ...prev[activeRole],
+        [field]: rawValue,
+      },
+    }));
+  };
+
+  const handleNumberInput = (field) => (e) => {
+    const val = e.target.value;
+    if (val === '') {
+      updateField(field, '');
+      return;
+    }
+    const num = Number(val);
+    if (!Number.isFinite(num)) {
+      if (field === 'contractBudget') updateField(field, val);
+      return;
+    }
+    if (field === 'contractBudget') {
+      updateField(field, val);
+      return;
+    }
+    if (field === 'evalMonths') {
+      updateField(field, num < MIN_EVAL_MONTHS ? MIN_EVAL_MONTHS : num);
+      return;
+    }
+    const clamped = Math.max(0, field === 'payrollTaxPct' ? Math.min(100, num) : num);
+    updateField(field, clamped);
+  };
+
+  const handleNumberBlur = (field) => () => {
+    const val = currentInputs[field];
+    if (field === 'contractBudget') {
+      if (parseValidBudget(val) === null && String(val).trim() !== '') {
+        updateField(field, '');
+      }
+      return;
+    }
+    if (field === 'evalMonths') {
+      updateField(field, sanitizeEvalMonths(val));
+      return;
+    }
+    if (val === '') {
+      updateField(field, 0);
+    }
+  };
+
+  const handleResetRole = () => {
+    setStateByRole((prev) => ({
+      ...prev,
+      [activeRole]: { ...ROLE_DEFAULTS[activeRole] },
+    }));
   };
 
   const estimates = useMemo(() => {
-    const months = Math.max(1, inputs.durationMonths);
-    const yearFraction = months / 12;
+    const annualBase = sanitizeNonNegative(currentInputs.baseSalary);
+    const annualVariable = sanitizeNonNegative(currentInputs.variableComp);
+    const annualBenefits = sanitizeNonNegative(currentInputs.benefits);
+    const taxRate = Math.min(100, sanitizeNonNegative(currentInputs.payrollTaxPct)) / 100;
+    const recruiting = sanitizeNonNegative(currentInputs.recruitingCost);
+    const onboarding = sanitizeNonNegative(currentInputs.onboardingCost);
+    const rampMonths = sanitizeNonNegative(currentInputs.rampMonths);
+    const evalMonths = sanitizeEvalMonths(currentInputs.evalMonths);
 
-    const proratedBase = inputs.baseSalary * yearFraction;
-    const proratedCommission = inputs.onTargetCommission * yearFraction;
-    const payrollTaxes = (proratedBase + proratedCommission) * (inputs.payrollTaxRate / 100);
-    const proratedBenefits = inputs.benefitsAnnual * yearFraction;
-    const fixedHiringAndOnboarding = inputs.recruitingCost + inputs.onboardingCost;
+    const prorationFactor = evalMonths / 12;
+    const proratedBase = annualBase * prorationFactor;
+    const proratedVariable = annualVariable * prorationFactor;
+    const proratedComp = proratedBase + proratedVariable;
+    const proratedBenefits = annualBenefits * prorationFactor;
+    const payrollTaxesAndAdmin = proratedComp * taxRate;
+    const taxAndBenefitsTotal = payrollTaxesAndAdmin + proratedBenefits;
+    const recruitingAndOnboarding = recruiting + onboarding;
+    const replacementCost = currentInputs.includeReplacement ? recruitingAndOnboarding : 0;
 
-    const w2DirectTotal =
-      proratedBase +
-      proratedCommission +
-      payrollTaxes +
-      proratedBenefits +
-      fixedHiringAndOnboarding;
+    const effectiveRampMonths = Math.min(rampMonths, evalMonths);
+    const rampFraction = effectiveRampMonths / 12;
+    const fixedRampSpend = (annualBase * (1 + taxRate) + annualBenefits) * rampFraction;
 
-    const rampMonthsApplied = Math.min(inputs.rampMonths, months);
-    const rampFixedSpend =
-      (inputs.baseSalary / 12) * rampMonthsApplied * (1 + inputs.payrollTaxRate / 100) +
-      (inputs.benefitsAnnual / 12) * rampMonthsApplied;
+    const totalW2Cost =
+      proratedComp + taxAndBenefitsTotal + recruitingAndOnboarding + replacementCost;
 
-    const w2WithReplacementTotal =
-      w2DirectTotal + (inputs.includeReplacement ? inputs.replacementCost : 0);
-
-    const contractTotal = inputs.hypotheticalContractTotal;
+    const validBudget = parseValidBudget(currentInputs.contractBudget);
+    let costDifferenceText = 'Enter a contract budget to compare costs.';
+    if (validBudget !== null) {
+      const roundedW2 = Math.round(totalW2Cost);
+      const roundedBudget = Math.round(validBudget);
+      const diff = Math.abs(roundedW2 - roundedBudget);
+      if (roundedBudget < roundedW2) {
+        costDifferenceText = `${formatCurrency(diff)} difference — Lower estimated contract expenditure`;
+      } else if (roundedBudget > roundedW2) {
+        costDifferenceText = `${formatCurrency(diff)} difference — Higher estimated contract expenditure`;
+      } else {
+        costDifferenceText = `${formatCurrency(0)} difference — Equal estimated expenditure`;
+      }
+    }
 
     return {
-      proratedBase,
-      proratedCommission,
-      payrollTaxes,
-      proratedBenefits,
-      fixedHiringAndOnboarding,
-      rampMonthsApplied,
-      rampFixedSpend,
-      w2DirectTotal,
-      w2WithReplacementTotal,
-      contractTotal,
-      difference: w2WithReplacementTotal - contractTotal,
+      evalMonths,
+      durationUpper: formatMonthsLabel(evalMonths),
+      effectiveRampMonths,
+      rampPhrase: formatRampPhrase(effectiveRampMonths),
+      proratedComp,
+      taxAndBenefitsTotal,
+      recruitingAndOnboarding,
+      replacementCost,
+      fixedRampSpend,
+      totalW2Cost,
+      validBudget,
+      costDifferenceText,
     };
-  }, [inputs]);
+  }, [currentInputs]);
 
   return (
-    <section id="calculator" className="py-24 bg-navy border-y border-navy-lighter/80">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="calculator" className="py-20 lg:py-24 bg-[#F8FAFC] border-y border-navy-lighter/80">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
         {/* Header */}
-        <div className="max-w-3xl mb-14">
-          <p className="text-xs font-bold uppercase tracking-widest text-purple mb-3">
-            W-2 AE vs. Contract Sales
+        <div className="max-w-3xl">
+          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#8B3DFF]">
+            W-2 AE VS. CONTRACT SALES
           </p>
-          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-navy-deep leading-tight mb-4">
-            Sales Without the Management Headache.
+          <h2 className="mt-3 font-heading text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-[#0F172A] leading-[1.15]">
+            Expand Sales Capacity Without Expanding Permanent Headcount.
           </h2>
-          <p className="text-base sm:text-lg text-text-secondary leading-relaxed">
-            Hiring an Account Executive costs more than salary and commission. Businesses also take on recruiting, onboarding, benefits, payroll administration, ramp time, and the possibility of having to replace an unsuccessful hire. Contract sales can provide an alternative for companies that need additional selling capacity without immediately committing to another permanent employee.
+          <p className="mt-4 text-base sm:text-lg text-[#475569] leading-relaxed">
+            Hiring a permanent Account Executive involves more than salary and commission. Fractional and contract sales offer another way to develop new business, enter new markets or add selling capacity without committing to a permanent hire.
           </p>
         </div>
 
         {/* 3-Column Breakdown */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-14">
+        <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
           {/* W-2 Costs */}
-          <div className="bg-white rounded-3xl p-7 border border-navy-lighter shadow-2xs">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-navy-deep/5 text-navy-deep flex items-center justify-center">
-                <DollarSign size={20} />
-              </div>
-              <h3 className="font-heading text-lg font-bold text-navy-deep">
-                Costs of a W-2 Account Executive
-              </h3>
+          <div className="bg-white rounded-2xl p-7 border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col">
+            <div className="w-10 h-10 rounded-xl bg-[#F1F5F9] flex items-center justify-center text-[#334155] font-semibold text-base">
+              $
             </div>
-            <ul className="space-y-2.5">
+            <h3 className="mt-5 font-heading text-lg font-bold text-[#0F172A]">
+              Costs of a W-2 Account Executive
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-[14px] text-[#475569] leading-relaxed">
               {W2_COSTS.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 text-sm text-text-secondary">
-                  <span className="w-1.5 h-1.5 rounded-full bg-navy-deep/40 shrink-0 mt-2" />
+                <li key={item} className="flex items-start gap-2.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#94A3B8] shrink-0 mt-2" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -147,328 +261,376 @@ export default function CostComparison() {
           </div>
 
           {/* Replacement Costs */}
-          <div className="bg-white rounded-3xl p-7 border border-navy-lighter shadow-2xs flex flex-col justify-between">
+          <div className="bg-white rounded-2xl p-7 border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
-                  <AlertTriangle size={20} />
-                </div>
-                <h3 className="font-heading text-lg font-bold text-navy-deep">
-                  The Cost of Replacing an AE
-                </h3>
+              <div className="w-10 h-10 rounded-xl bg-[#FEF3C7] flex items-center justify-center text-[#D97706]">
+                <AlertTriangle size={17} />
               </div>
-              <p className="text-xs text-text-secondary leading-relaxed mb-4">
-                If an AE leaves or fails to meet expectations, the company may face another round of direct expenses alongside potential lost productivity:
+              <h3 className="mt-5 font-heading text-lg font-bold text-[#0F172A]">
+                The Cost of Replacing an AE
+              </h3>
+              <p className="mt-2.5 text-[14px] text-[#475569] leading-relaxed">
+                When an employee leaves or needs to be replaced, businesses may face additional costs and disruption.
               </p>
-              <ul className="space-y-2.5">
+              <ul className="mt-4 space-y-2.5 text-[14px] text-[#475569] leading-relaxed">
                 {REPLACEMENT_COSTS.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-sm text-text-secondary">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-2" />
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shrink-0 mt-2" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <p className="text-[11px] text-text-muted mt-5 pt-4 border-t border-navy-lighter">
-              Measurable hiring and onboarding outlays are separate from potential lost productivity, which varies by deal size and territory.
-            </p>
           </div>
 
           {/* Contract Sales Benefits */}
-          <div className="bg-navy-deep text-white rounded-3xl p-7 flex flex-col justify-between">
+          <div className="bg-[#0F1322] text-white rounded-2xl border border-[#1E263B] p-7 flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-purple/20 text-purple-light flex items-center justify-center">
-                  <CheckCircle2 size={20} />
-                </div>
-                <h3 className="font-heading text-lg font-bold text-white">
-                  Contract Sales Advantages
-                </h3>
+              <div className="w-10 h-10 rounded-xl bg-[#1E1B3A] border border-[#3B2667] flex items-center justify-center text-[#A855F7]">
+                <Target size={17} />
               </div>
-              <ul className="space-y-2.5">
+              <h3 className="mt-5 font-heading text-lg font-bold text-white">
+                Contract Sales Advantages
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-[14px] text-[#CBD5E1] leading-relaxed">
                 {CONTRACT_BENEFITS.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-sm text-slate-200">
-                    <CheckCircle2 size={15} className="text-purple-light shrink-0 mt-0.5" />
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#A855F7] shrink-0 mt-2" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <p className="text-[11px] text-slate-400 mt-5 pt-4 border-t border-white/10">
-              Contract sales reduces administrative and permanent hiring burden—it does not eliminate all management, product enablement, or oversight.
-            </p>
           </div>
         </div>
 
-        {/* Interactive Cost Calculator */}
-        <div className="bg-white rounded-3xl border border-purple/20 shadow-lg shadow-navy-deep/5 p-6 sm:p-10">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-8 border-b border-navy-lighter">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-purple/10 text-purple flex items-center justify-center shrink-0">
-                <Calculator size={22} />
-              </div>
-              <div>
-                <h3 className="font-heading text-xl sm:text-2xl font-bold text-navy-deep">
-                  Interactive W-2 vs. Contract AE Cost Estimator
-                </h3>
-                <p className="text-xs sm:text-sm text-text-secondary">
-                  Model the full employer cost of a permanent W-2 hire alongside a hypothetical contract engagement budget.
-                </p>
-              </div>
-            </div>
+        <p className="mt-6 mb-16 text-[13.5px] text-[#64748B] max-w-4xl">
+          Contract sales helps you add selling capacity without a permanent hire. Successful engagements require product support, collaboration and clear expectations.
+        </p>
+
+        {/* Interactive Cost Estimator */}
+        <div>
+          <div className="max-w-3xl">
+            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#8B3DFF]">
+              COST ESTIMATOR
+            </p>
+            <h3 className="mt-3 font-heading text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-[#0F172A] leading-[1.15]">
+              Interactive W-2 vs. Contract Sales Cost Estimator
+            </h3>
+            <p className="mt-4 text-base sm:text-lg text-[#475569] leading-relaxed">
+              Compare the estimated cost of a permanent sales hire with your own hypothetical contract sales budget.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* Inputs */}
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="calc-base" className="block text-xs font-semibold text-navy-deep mb-1.5">
-                  W-2 AE Annual Base Salary ($)
-                </label>
-                <input
-                  id="calc-base"
-                  type="number"
-                  min="0"
-                  step="5000"
-                  value={inputs.baseSalary}
-                  onChange={handleNumberChange('baseSalary')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-navy-lighter bg-navy/40 text-sm text-navy-deep focus:outline-none focus:border-purple"
-                />
+          <div className="mt-10 bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 lg:p-10 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+            {/* Role Selector Bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#E2E8F0]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1" role="tablist" aria-label="Select sales role">
+                <button
+                  type="button"
+                  onClick={() => setActiveRole('AE')}
+                  aria-pressed={activeRole === 'AE'}
+                  className={`text-left rounded-xl px-4 py-3 transition cursor-pointer ${
+                    activeRole === 'AE'
+                      ? 'border-2 border-[#7C3AED] bg-[#F5F0FF]'
+                      : 'border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#CBD5E1]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-[#0F172A]">Account Executive (AE)</span>
+                    {activeRole === 'AE' && (
+                      <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#7C3AED] text-white">
+                        Active
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-xs text-[#475569]">Full-cycle sales &amp; closing</p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveRole('SDR')}
+                  aria-pressed={activeRole === 'SDR'}
+                  className={`text-left rounded-xl px-4 py-3 transition cursor-pointer ${
+                    activeRole === 'SDR'
+                      ? 'border-2 border-[#7C3AED] bg-[#F5F0FF]'
+                      : 'border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#CBD5E1]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-[#0F172A]">
+                      Sales Development Representative (SDR)
+                    </span>
+                    {activeRole === 'SDR' && (
+                      <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#7C3AED] text-white">
+                        Active
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-xs text-[#475569]">Prospecting &amp; pipeline generation</p>
+                </button>
               </div>
 
-              <div>
-                <label htmlFor="calc-ote" className="block text-xs font-semibold text-navy-deep mb-1.5">
-                  W-2 AE Annual Variable Target ($)
-                </label>
-                <input
-                  id="calc-ote"
-                  type="number"
-                  min="0"
-                  step="5000"
-                  value={inputs.onTargetCommission}
-                  onChange={handleNumberChange('onTargetCommission')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-navy-lighter bg-navy/40 text-sm text-navy-deep focus:outline-none focus:border-purple"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="calc-benefits" className="block text-xs font-semibold text-navy-deep mb-1.5">
-                  Annual Employee Benefits ($)
-                </label>
-                <input
-                  id="calc-benefits"
-                  type="number"
-                  min="0"
-                  step="1000"
-                  value={inputs.benefitsAnnual}
-                  onChange={handleNumberChange('benefitsAnnual')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-navy-lighter bg-navy/40 text-sm text-navy-deep focus:outline-none focus:border-purple"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="calc-payroll" className="block text-xs font-semibold text-navy-deep mb-1.5">
-                  Employer Payroll Taxes &amp; Admin (%)
-                </label>
-                <input
-                  id="calc-payroll"
-                  type="number"
-                  min="0"
-                  max="40"
-                  step="1"
-                  value={inputs.payrollTaxRate}
-                  onChange={handleNumberChange('payrollTaxRate')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-navy-lighter bg-navy/40 text-sm text-navy-deep focus:outline-none focus:border-purple"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="calc-recruiting" className="block text-xs font-semibold text-navy-deep mb-1.5">
-                  Recruiting &amp; Hiring Costs ($)
-                </label>
-                <input
-                  id="calc-recruiting"
-                  type="number"
-                  min="0"
-                  step="1000"
-                  value={inputs.recruitingCost}
-                  onChange={handleNumberChange('recruitingCost')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-navy-lighter bg-navy/40 text-sm text-navy-deep focus:outline-none focus:border-purple"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="calc-onboarding" className="block text-xs font-semibold text-navy-deep mb-1.5">
-                  Onboarding, Tech &amp; Equipment ($)
-                </label>
-                <input
-                  id="calc-onboarding"
-                  type="number"
-                  min="0"
-                  step="500"
-                  value={inputs.onboardingCost}
-                  onChange={handleNumberChange('onboardingCost')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-navy-lighter bg-navy/40 text-sm text-navy-deep focus:outline-none focus:border-purple"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="calc-ramp" className="block text-xs font-semibold text-navy-deep mb-1.5">
-                  Estimated W-2 Ramp Period (Months)
-                </label>
-                <input
-                  id="calc-ramp"
-                  type="number"
-                  min="0"
-                  max="12"
-                  step="1"
-                  value={inputs.rampMonths}
-                  onChange={handleNumberChange('rampMonths')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-navy-lighter bg-navy/40 text-sm text-navy-deep focus:outline-none focus:border-purple"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="calc-duration" className="block text-xs font-semibold text-navy-deep mb-1.5">
-                  Evaluation Duration (Months)
-                </label>
-                <input
-                  id="calc-duration"
-                  type="number"
-                  min="1"
-                  max="36"
-                  step="1"
-                  value={inputs.durationMonths}
-                  onChange={handleNumberChange('durationMonths')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-navy-lighter bg-navy/40 text-sm text-navy-deep focus:outline-none focus:border-purple"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label htmlFor="calc-contract-total" className="block text-xs font-semibold text-navy-deep mb-1.5">
-                  Hypothetical Contract Engagement Budget for Comparison ($)
-                </label>
-                <input
-                  id="calc-contract-total"
-                  type="number"
-                  min="0"
-                  step="5000"
-                  value={inputs.hypotheticalContractTotal}
-                  onChange={handleNumberChange('hypotheticalContractTotal')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-navy-lighter bg-navy/40 text-sm text-navy-deep focus:outline-none focus:border-purple"
-                />
-                <p className="text-[11px] text-text-muted mt-1">
-                  Placeholder comparison figure—actual engagement terms are discussed privately based on scope.
-                </p>
-              </div>
-
-              <div className="sm:col-span-2 pt-1">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-navy border border-navy-lighter">
-                  <label className="flex items-center gap-2.5 text-xs font-semibold text-navy-deep cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={inputs.includeReplacement}
-                      onChange={(e) =>
-                        setInputs((prev) => ({ ...prev, includeReplacement: e.target.checked }))
-                      }
-                      className="w-4 h-4 accent-purple rounded"
-                    />
-                    Include potential AE replacement hiring cycle cost
-                  </label>
-                  {inputs.includeReplacement && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-text-secondary">Est. Replacement ($):</span>
-                      <input
-                        type="number"
-                        min="0"
-                        step="1000"
-                        value={inputs.replacementCost}
-                        onChange={handleNumberChange('replacementCost')}
-                        className="w-28 px-2.5 py-1.5 rounded-lg border border-navy-lighter bg-white text-xs text-navy-deep"
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={handleResetRole}
+                className="self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#334155] transition cursor-pointer"
+              >
+                <RotateCcw size={14} className="text-[#64748B]" />
+                Reset Role Defaults
+              </button>
             </div>
 
-            {/* Results */}
-            <div className="lg:col-span-5 flex flex-col justify-between gap-4">
-              <div className="space-y-4">
-                {/* W-2 Estimate Card */}
-                <div className="p-6 rounded-2xl bg-navy border border-navy-lighter">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
-                      Estimated W-2 AE Cost ({inputs.durationMonths} mo)
-                    </span>
+            {/* Two-Column Inputs & Results */}
+            <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Left Column: Inputs */}
+              <div className="lg:col-span-7 space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label htmlFor="calc-base" className="block text-xs font-semibold text-[#334155] mb-1.5">
+                      Annual Base Salary ($)
+                    </label>
+                    <input
+                      id="calc-base"
+                      type="number"
+                      min="0"
+                      step="500"
+                      value={currentInputs.baseSalary}
+                      onChange={handleNumberInput('baseSalary')}
+                      onBlur={handleNumberBlur('baseSalary')}
+                      className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20"
+                    />
                   </div>
-                  <p className="font-heading text-3xl font-extrabold text-navy-deep mb-3">
-                    {formatCurrency(estimates.w2WithReplacementTotal)}
-                  </p>
-                  <div className="space-y-1.5 text-xs text-text-secondary border-t border-navy-lighter pt-3">
-                    <div className="flex justify-between">
-                      <span>Prorated base + variable target</span>
-                      <span className="font-medium text-navy-deep">
-                        {formatCurrency(estimates.proratedBase + estimates.proratedCommission)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Payroll taxes ({inputs.payrollTaxRate}%) + benefits</span>
-                      <span className="font-medium text-navy-deep">
-                        {formatCurrency(estimates.payrollTaxes + estimates.proratedBenefits)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Recruiting + onboarding</span>
-                      <span className="font-medium text-navy-deep">
-                        {formatCurrency(estimates.fixedHiringAndOnboarding)}
-                      </span>
-                    </div>
-                    {inputs.includeReplacement && (
-                      <div className="flex justify-between text-amber-700">
-                        <span>Estimated replacement cycle</span>
-                        <span className="font-semibold">
-                          +{formatCurrency(inputs.replacementCost)}
-                        </span>
-                      </div>
-                    )}
-                    <div className="flex justify-between text-text-muted pt-1">
-                      <span>Fixed spend during {estimates.rampMonthsApplied}-mo ramp (included above)</span>
-                      <span>{formatCurrency(estimates.rampFixedSpend)}</span>
-                    </div>
+
+                  <div>
+                    <label htmlFor="calc-ote" className="block text-xs font-semibold text-[#334155] mb-1.5">
+                      Annual Variable Compensation at Target ($)
+                    </label>
+                    <input
+                      id="calc-ote"
+                      type="number"
+                      min="0"
+                      step="500"
+                      value={currentInputs.variableComp}
+                      onChange={handleNumberInput('variableComp')}
+                      onBlur={handleNumberBlur('variableComp')}
+                      className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="calc-benefits" className="block text-xs font-semibold text-[#334155] mb-1.5">
+                      Annual Employee Benefits ($)
+                    </label>
+                    <input
+                      id="calc-benefits"
+                      type="number"
+                      min="0"
+                      step="250"
+                      value={currentInputs.benefits}
+                      onChange={handleNumberInput('benefits')}
+                      onBlur={handleNumberBlur('benefits')}
+                      className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="calc-payroll" className="block text-xs font-semibold text-[#334155] mb-1.5">
+                      Employer Payroll Taxes &amp; Administration (%)
+                    </label>
+                    <input
+                      id="calc-payroll"
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.5"
+                      value={currentInputs.payrollTaxPct}
+                      onChange={handleNumberInput('payrollTaxPct')}
+                      onBlur={handleNumberBlur('payrollTaxPct')}
+                      className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="calc-recruiting" className="block text-xs font-semibold text-[#334155] mb-1.5">
+                      Recruiting &amp; Hiring Costs ($)
+                    </label>
+                    <input
+                      id="calc-recruiting"
+                      type="number"
+                      min="0"
+                      step="500"
+                      value={currentInputs.recruitingCost}
+                      onChange={handleNumberInput('recruitingCost')}
+                      onBlur={handleNumberBlur('recruitingCost')}
+                      className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="calc-onboarding" className="block text-xs font-semibold text-[#334155] mb-1.5">
+                      Onboarding, Technology &amp; Equipment ($)
+                    </label>
+                    <input
+                      id="calc-onboarding"
+                      type="number"
+                      min="0"
+                      step="500"
+                      value={currentInputs.onboardingCost}
+                      onChange={handleNumberInput('onboardingCost')}
+                      onBlur={handleNumberBlur('onboardingCost')}
+                      className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="calc-ramp" className="block text-xs font-semibold text-[#334155] mb-1.5">
+                      Estimated Ramp Period (Months)
+                    </label>
+                    <input
+                      id="calc-ramp"
+                      type="number"
+                      min="0"
+                      max="36"
+                      step="0.5"
+                      value={currentInputs.rampMonths}
+                      onChange={handleNumberInput('rampMonths')}
+                      onBlur={handleNumberBlur('rampMonths')}
+                      className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="calc-duration" className="block text-xs font-semibold text-[#334155] mb-1.5">
+                      Evaluation Duration (Months)
+                    </label>
+                    <input
+                      id="calc-duration"
+                      type="number"
+                      min="1"
+                      max="60"
+                      step="1"
+                      value={currentInputs.evalMonths}
+                      onChange={handleNumberInput('evalMonths')}
+                      onBlur={handleNumberBlur('evalMonths')}
+                      className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20"
+                    />
                   </div>
                 </div>
 
-                {/* Contract Budget Card */}
-                <div className="p-6 rounded-2xl bg-navy-deep text-white border border-purple/30">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-purple-light">
-                      Hypothetical Contract Budget ({inputs.durationMonths} mo)
+                {/* Hypothetical Contract Budget Input */}
+                <div className="pt-1">
+                  <label htmlFor="calc-contract-total" className="block text-xs font-semibold text-[#334155] mb-1.5">
+                    Hypothetical Contract {activeRole} Budget ($)
+                  </label>
+                  <input
+                    id="calc-contract-total"
+                    type="number"
+                    min="0"
+                    step="1000"
+                    placeholder="Enter optional comparison budget"
+                    value={currentInputs.contractBudget}
+                    onChange={handleNumberInput('contractBudget')}
+                    onBlur={handleNumberBlur('contractBudget')}
+                    className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/20"
+                  />
+                  <p className="mt-1.5 text-xs text-[#64748B] leading-relaxed">
+                    Enter an estimated total contract budget for the selected evaluation period, including commissions and expenses. This is not a Remedi-X quote.
+                  </p>
+                </div>
+
+                {/* Replacement Cost Checkbox */}
+                <div className="pt-1">
+                  <label htmlFor="checkbox-replacement" className="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                    <input
+                      id="checkbox-replacement"
+                      type="checkbox"
+                      checked={currentInputs.includeReplacement}
+                      onChange={(e) => updateField('includeReplacement', e.target.checked)}
+                      className="w-4 h-4 rounded border-[#CBD5E1] accent-[#7C3AED]"
+                    />
+                    <span className="text-sm font-medium text-[#1E293B]">
+                      Include additional replacement hiring costs
                     </span>
-                  </div>
-                  <p className="font-heading text-3xl font-extrabold text-white mb-2">
-                    {formatCurrency(estimates.contractTotal)}
-                  </p>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    Based on the comparison budget entered. Actual engagement structures are tailored privately during discovery.
-                  </p>
+                  </label>
                 </div>
               </div>
 
-              {/* Comparison Summary + Disclaimer */}
-              <div className="p-4 rounded-2xl bg-purple/5 border border-purple/15 text-xs text-text-secondary leading-relaxed">
-                <div className="flex items-start gap-2">
-                  <Info size={16} className="text-purple shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-semibold text-navy-deep mb-1">
-                      {estimates.difference >= 0
-                        ? `Estimated ${formatCurrency(estimates.difference)} lower fixed/hiring exposure under these assumptions.`
-                        : `Under these assumptions, a W-2 hire is estimated ${formatCurrency(Math.abs(estimates.difference))} lower.`}
-                    </p>
-                    <p>
-                      All figures are illustrative estimates based on your inputs—not guarantees. Contract sales is not automatically cheaper in every scenario, especially over long multi-year tenures.
-                    </p>
+              {/* Right Column: Results */}
+              <div className="lg:col-span-5 space-y-5">
+                {/* W-2 Summary Card */}
+                <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6">
+                  <p className="text-xs font-bold tracking-[0.12em] uppercase text-[#7C3AED]">
+                    ESTIMATED W-2 {activeRole} COST ({estimates.durationUpper})
+                  </p>
+                  <p className="mt-2 font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A]">
+                    {formatCurrency(estimates.totalW2Cost)}
+                  </p>
+                  <dl className="mt-5 pt-4 border-t border-[#E2E8F0] space-y-2.5 text-xs sm:text-[13px]">
+                    <div className="flex items-center justify-between gap-4">
+                      <dt className="text-[#475569]">Prorated base salary and variable compensation</dt>
+                      <dd className="font-semibold text-[#0F172A] tabular-nums">
+                        {formatCurrency(estimates.proratedComp)}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <dt className="text-[#475569]">Payroll taxes and employee benefits</dt>
+                      <dd className="font-semibold text-[#0F172A] tabular-nums">
+                        {formatCurrency(estimates.taxAndBenefitsTotal)}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <dt className="text-[#475569]">Recruiting and onboarding</dt>
+                      <dd className="font-semibold text-[#0F172A] tabular-nums">
+                        {formatCurrency(estimates.recruitingAndOnboarding)}
+                      </dd>
+                    </div>
+                    {currentInputs.includeReplacement && (
+                      <div className="flex items-center justify-between gap-4">
+                        <dt className="text-[#475569]">Additional replacement hiring costs</dt>
+                        <dd className="font-semibold text-[#0F172A] tabular-nums">
+                          {formatCurrency(estimates.replacementCost)}
+                        </dd>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between gap-4 pt-2.5 border-t border-dashed border-[#CBD5E1]">
+                      <dt className="text-[#64748B]">
+                        Estimated fixed expenditure during {estimates.rampPhrase} (already included in the total)
+                      </dt>
+                      <dd className="font-semibold text-[#334155] tabular-nums shrink-0">
+                        {formatCurrency(estimates.fixedRampSpend)}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                {/* Dark Navy Contract Budget Card */}
+                <div className="rounded-2xl bg-[#0F1322] border border-[#1E263B] p-6 text-white">
+                  <p className="text-xs font-bold tracking-[0.12em] uppercase text-[#C4B5FD]">
+                    HYPOTHETICAL CONTRACT {activeRole} BUDGET ({estimates.durationUpper})
+                  </p>
+                  <p className="mt-2 font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                    {estimates.validBudget !== null
+                      ? formatCurrency(estimates.validBudget)
+                      : 'Budget not entered'}
+                  </p>
+                  <p className="mt-2 text-xs text-[#94A3B8] leading-relaxed">
+                    Actual pricing is determined during discovery.
+                  </p>
+                </div>
+
+                {/* Estimated Cost Difference & Disclaimer Card */}
+                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-2 h-2 rounded-full bg-[#7C3AED] shrink-0 mt-1.5" />
+                    <div className="text-xs sm:text-[13px] leading-relaxed">
+                      <span className="font-semibold text-[#0F172A]">Estimated Cost Difference: </span>
+                      <span className="text-[#475569]">{estimates.costDifferenceText}</span>
+                    </div>
                   </div>
+                  <p className="pt-2.5 border-t border-[#F1F5F9] text-xs text-[#64748B] leading-relaxed">
+                    All figures are illustrative estimates based on your inputs. Sales capacity, responsibilities, compensation and performance may differ between permanent and contract engagements.
+                  </p>
                 </div>
               </div>
             </div>

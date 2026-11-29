@@ -1,17 +1,14 @@
 import { Phone, Mail, GitBranch, Users, RefreshCw, MessageCircle, SearchCheck } from 'lucide-react';
 
 const DISCOVERY_FOCUS = [
-  'How their business operates',
-  'What their daily workflows look like',
-  'Responsibilities of their operational teams',
-  'Where inefficiencies occur',
-  'What processes are creating bottlenecks',
-  'How problems affect revenue, time, staffing, or CX',
-  'What they have already tried to solve those problems',
-  'Why their current approach may not be working',
-  'What happens if the problem remains unresolved',
-  'Who is involved in purchasing decisions',
-  'What successful implementation would look like',
+  'How the business operates',
+  'Daily workflows and team responsibilities',
+  'Existing processes and technology',
+  'Operational challenges and bottlenecks',
+  'Impact on revenue, costs, time and staffing',
+  'Previous attempts to solve the problem',
+  'Decision-makers and purchasing processes',
+  'Desired outcomes and implementation expectations',
 ];
 
 const MULTICHANNEL_PILLARS = [
@@ -19,79 +16,81 @@ const MULTICHANNEL_PILLARS = [
     icon: Phone,
     title: 'Cold Calling',
     description:
-      'Direct, phone-first conversations with SMB and mid-market decision-makers—experienced speaking with C-suite executives, operations leaders, and department heads.',
+      'Direct conversations with decision-makers, from high-volume appointment setting to consultative prospecting.',
   },
   {
     icon: Mail,
     title: 'Email Campaigns',
     description:
-      'Targeted B2B email campaigns built around defined customer segments, specific operational problems, and relevant commercial solutions.',
+      'Targeted email campaigns based on buyer roles, business needs and relevant buying signals.',
   },
   {
     icon: GitBranch,
     title: 'Custom Sales Sequences',
     description:
-      'Coordinated outreach combining calls, emails, LinkedIn touchpoints, and follow-ups—customized to the buyer persona, industry, account, and opportunity.',
+      'Coordinated calls, emails, LinkedIn messages and follow-ups.',
   },
   {
     icon: Users,
     title: 'LinkedIn Prospecting',
     description:
-      'Account research, stakeholder identification, personalized connection requests, direct messages, and thoughtful relationship development.',
+      'Account research, decision-maker identification, personalized outreach and relationship development.',
   },
   {
     icon: RefreshCw,
     title: 'Follow-Up & Opportunity Development',
     description:
-      'Consistent follow-up, re-engagement, discovery scheduling, stakeholder management, and deal progression—never a mass-email blast or meeting-booking mill.',
+      'Re-engaging prospects, maintaining relationships and moving active opportunities forward.',
   },
 ];
 
 export default function ConversationalSelling() {
   return (
-    <section id="conversational-selling" className="py-24 bg-navy-deep text-white relative overflow-hidden">
+    <section id="conversational-selling" className="py-20 lg:py-24 bg-[#0B0F1A] text-white border-y border-[#1B2236] relative overflow-hidden">
       {/* Background glow */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-purple/15 rounded-full blur-[140px]" />
-        <div className="absolute bottom-0 left-1/4 w-[420px] h-[420px] bg-purple-dark/15 rounded-full blur-[130px]" />
+        <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-purple/10 rounded-full blur-[140px]" />
+        <div className="absolute bottom-0 left-1/4 w-[420px] h-[420px] bg-purple-dark/10 rounded-full blur-[130px]" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
         {/* Top Philosophy Block */}
-        <div className="max-w-3xl mb-14">
-          <p className="text-xs font-bold uppercase tracking-widest text-purple-light mb-3">
+        <div className="max-w-3xl mb-10">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A855F7] mb-3">
             Our Core Philosophy
           </p>
-          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-5">
-            Conversational Selling. Multichannel Execution.
+          <h2 className="font-heading text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white tracking-tight leading-[1.12] mb-4">
+            Conversational Selling.
+            <br />
+            Multichannel Execution.
           </h2>
-          <p className="text-lg text-slate-200 leading-relaxed mb-4">
-            We believe successful B2B sales start with understanding the business, not delivering a rehearsed product pitch.
+          <p className="text-base sm:text-lg text-[#CBD5E1] leading-relaxed mb-3.5">
+            We believe successful B2B sales start with understanding the customer&apos;s business, not delivering a rehearsed product pitch.
           </p>
-          <p className="text-base text-slate-300 leading-relaxed">
-            Our approach is research-driven, phone-first, consultative, and focused on real business conversations. Rather than immediately presenting product features, we connect your solution to measurable business outcomes—from the first cold call to the final commercial conversation.
+          <p className="text-sm sm:text-[15px] text-[#94A3B8] leading-relaxed">
+            Our approach focuses on understanding how businesses operate, identifying their challenges and connecting your product to the problems it solves.
           </p>
         </div>
 
         {/* Discovery + SPIN/MEDDPICC Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-20 items-stretch">
           {/* What we uncover */}
-          <div className="lg:col-span-7 navy-card rounded-3xl p-8">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-purple/20 text-purple-light flex items-center justify-center">
-                <SearchCheck size={20} />
+          <div className="lg:col-span-7 bg-[#111625] rounded-2xl border border-[#222A40] p-6 sm:p-8 flex flex-col">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-9 h-9 rounded-lg bg-[#23193B] border border-[#3B2667] text-[#A855F7] flex items-center justify-center shrink-0">
+                <SearchCheck size={17} />
               </div>
-              <h3 className="font-heading text-xl font-bold text-white">
-                What We Uncover in Every Conversation
+              <h3 className="font-heading text-lg font-bold text-white tracking-tight">
+                What We Uncover Through Discovery
               </h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
               {DISCOVERY_FOCUS.map((item) => (
                 <div
                   key={item}
-                  className="flex items-start gap-2.5 text-sm text-slate-200 bg-white/[0.03] rounded-xl px-3.5 py-2.5 border border-white/[0.06]"
+                  className="flex items-start gap-2.5 text-[14px] text-[#E2E8F0] bg-[#161D30] rounded-xl px-4 py-3.5 border border-[#232C44] leading-snug"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-purple-light shrink-0 mt-2" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#A855F7] shrink-0 mt-2" />
                   <span>{item}</span>
                 </div>
               ))}
@@ -100,31 +99,35 @@ export default function ConversationalSelling() {
 
           {/* Frameworks & Core Mantra */}
           <div className="lg:col-span-5 flex flex-col gap-6">
-            <div className="navy-card rounded-3xl p-8 flex-1">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-purple/20 text-purple-light flex items-center justify-center">
-                  <MessageCircle size={20} />
+            <div className="bg-[#111625] rounded-2xl border border-[#222A40] p-6 sm:p-8 flex-1 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-9 h-9 rounded-lg bg-[#23193B] border border-[#3B2667] text-[#A855F7] flex items-center justify-center shrink-0">
+                    <MessageCircle size={17} />
+                  </div>
+                  <h3 className="font-heading text-lg font-bold text-white tracking-tight">
+                    SPIN &amp; MEDDPICC Principles
+                  </h3>
                 </div>
-                <h3 className="font-heading text-xl font-bold text-white">
-                  SPIN &amp; MEDDPICC Principles
-                </h3>
+                <div className="space-y-5 text-[14px] leading-relaxed">
+                  <p className="text-[#CBD5E1]">
+                    <strong className="font-semibold text-white">SPIN Selling</strong> helps us understand the buyer&apos;s situation, uncover problems, explore their impact and establish the value of solving them.
+                  </p>
+                  <p className="text-[#CBD5E1]">
+                    <strong className="font-semibold text-white">MEDDPICC</strong> helps us assess business impact, identify decision-makers, understand buying criteria and manage opportunities throughout the sales cycle.
+                  </p>
+                </div>
               </div>
-              <p className="text-sm text-slate-300 leading-relaxed mb-4">
-                <strong className="text-white">SPIN Selling</strong> guides discovery through situation, problem, implication, and need-payoff questions—helping buyers articulate the operational cost of inaction.
-              </p>
-              <p className="text-sm text-slate-300 leading-relaxed mb-4">
-                <strong className="text-white">MEDDPICC</strong> brings discipline around business impact, decision criteria, buying processes, stakeholders, competition, and the path toward a commercial decision.
-              </p>
-              <p className="text-xs text-slate-400 italic">
+              <p className="mt-6 pt-4 border-t border-[#1E263B] text-xs italic text-[#94A3B8] leading-relaxed">
                 These frameworks support natural conversations rather than replacing them with rigid scripts.
               </p>
             </div>
 
-            <div className="rounded-3xl bg-gradient-to-br from-purple to-purple-dark p-7 shadow-lg shadow-purple/20">
-              <p className="text-xs font-bold uppercase tracking-widest text-white/80 mb-2">
+            <div className="rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#8B3DFF] p-6 sm:p-7 shadow-[0_12px_32px_-4px_rgba(139,61,255,0.45)]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#E9D5FF] mb-2">
                 Core Philosophy
               </p>
-              <p className="font-heading text-2xl font-bold text-white leading-snug">
+              <p className="font-heading text-lg sm:text-xl font-bold text-white leading-snug">
                 Understand the problem. Understand the business. Sell the solution.
               </p>
             </div>
@@ -132,16 +135,16 @@ export default function ConversationalSelling() {
         </div>
 
         {/* Multichannel Sales Execution */}
-        <div id="multichannel" className="pt-14 border-t border-white/10">
-          <div className="max-w-3xl mb-10">
-            <p className="text-xs font-bold uppercase tracking-widest text-purple-light mb-2">
+        <div id="multichannel" className="pt-20 lg:pt-24 border-t border-[#1E263B]">
+          <div className="max-w-3xl mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A855F7] mb-3">
               Multichannel Sales Execution
             </p>
-            <h3 className="font-heading text-2xl sm:text-3xl font-bold text-white mb-3">
+            <h3 className="font-heading text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-tight leading-[1.15] mb-4">
               Outbound Channels Connected to the Entire Sales Cycle
             </h3>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Remedi-X is not a mass-email blast service or a generic volume appointment-setting agency. We use coordinated outbound channels to initiate real business conversations that build qualified pipeline for your AEs or advance full-cycle opportunities through close.
+            <p className="text-base sm:text-lg text-[#94A3B8] leading-relaxed">
+              We combine direct outreach with AI-assisted research to reach decision-makers, build pipeline and advance active deals.
             </p>
           </div>
 
@@ -151,19 +154,17 @@ export default function ConversationalSelling() {
               return (
                 <div
                   key={pillar.title}
-                  className="navy-card rounded-2xl p-6 flex flex-col justify-between hover:border-purple-light/40 transition-colors"
+                  className="bg-[#111625] border border-[#222A40] rounded-2xl p-6 flex flex-col hover:border-[#A855F7]/40 transition-colors"
                 >
-                  <div>
-                    <div className="w-10 h-10 rounded-xl bg-purple/20 text-purple-light flex items-center justify-center mb-4">
-                      <Icon size={19} />
-                    </div>
-                    <h4 className="font-heading text-base font-bold text-white mb-2">
-                      {pillar.title}
-                    </h4>
-                    <p className="text-xs text-slate-300 leading-relaxed">
-                      {pillar.description}
-                    </p>
+                  <div className="w-10 h-10 rounded-xl bg-[#23193B] border border-[#3B2667] text-[#A855F7] flex items-center justify-center">
+                    <Icon size={17} />
                   </div>
+                  <h4 className="mt-5 font-heading text-[15px] font-bold text-white leading-snug">
+                    {pillar.title}
+                  </h4>
+                  <p className="mt-2.5 text-[13.5px] text-[#94A3B8] leading-relaxed">
+                    {pillar.description}
+                  </p>
                 </div>
               );
             })}

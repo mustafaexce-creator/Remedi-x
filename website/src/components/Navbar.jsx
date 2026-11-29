@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { Menu, X, ArrowRight } from 'lucide-react';
 
 const NAV_LINKS = [
-  { label: 'Contract AE', href: '#service-ae' },
-  { label: 'Contract SDR', href: '#service-sdr' },
+  { label: 'AE Services', href: '#service-ae' },
+  { label: 'SDR Services', href: '#service-sdr' },
   { label: 'GTM', href: '#service-gtm' },
   { label: 'Approach', href: '#conversational-selling' },
   { label: 'Who We Serve', href: '#icp' },
