@@ -1,32 +1,4 @@
-import { ArrowRight, PhoneCall, MessageSquareText, Target, Layers, CheckCircle2 } from 'lucide-react';
-
-const EXECUTION_STAGES = [
-  {
-    step: '01',
-    title: 'Account & Buyer Research',
-    detail: 'ICP alignment, stakeholder mapping, and operational pain-point hypotheses.',
-  },
-  {
-    step: '02',
-    title: 'Phone-First Multichannel',
-    detail: 'Direct cold calling paired with targeted email and LinkedIn sequences.',
-  },
-  {
-    step: '03',
-    title: 'Conversational Qualification & Discovery',
-    detail: 'SPIN Selling & MEDDPICC conversations focused on measurable business impact.',
-  },
-  {
-    step: '04',
-    title: 'Pipeline Handoff or Full-Cycle Demos',
-    detail: 'Transition qualified opportunities to your AEs, or lead demos and stakeholder alignment directly.',
-  },
-  {
-    step: '05',
-    title: 'Commercial Progression & Close',
-    detail: 'Proposal coordination, objection resolution, negotiation, and CRM visibility.',
-  },
-];
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
 export default function Hero() {
   return (
@@ -106,57 +78,30 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Right Column — Full-Cycle Execution Card */}
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl bg-navy-deep text-white p-7 sm:p-8 shadow-2xl shadow-navy-deep/15 border border-white/10">
-              <div className="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-white/10">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-widest text-purple-light mb-1">
-                    Flexible Sales Capacity
-                  </p>
-                  <h2 className="font-heading text-xl font-bold text-white">
-                    Pipeline Development to Close
-                  </h2>
-                </div>
-                <div className="w-11 h-11 rounded-2xl bg-purple/20 border border-purple/30 flex items-center justify-center text-purple-light shrink-0">
-                  <PhoneCall size={20} />
-                </div>
+          {/* Right Column — Founder Hero Portrait */}
+          <div className="lg:col-span-5 relative">
+            {/* Top-right ambient purple glow behind card */}
+            <div className="absolute -top-8 -right-8 w-64 h-64 bg-purple/25 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="relative rounded-3xl bg-white border border-purple/25 shadow-[0_20px_60px_-15px_rgba(145,71,255,0.22),0_10px_30px_-15px_rgba(19,27,43,0.12)] overflow-hidden">
+              <div className="relative aspect-[4/4.3] bg-gradient-to-b from-navy via-white to-white overflow-hidden">
+                <img
+                  src="/founder-hero.jpg"
+                  alt="Mamoon — Founder of Remedi-X Solutions"
+                  className="w-full h-full object-cover object-[50%_75%] scale-[1.18] origin-bottom"
+                />
+                {/* Subtle top-right purple atmospheric accent */}
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_92%_8%,rgba(145,71,255,0.18)_0%,rgba(166,109,255,0.06)_32%,transparent_60%)] pointer-events-none" />
               </div>
 
-              <div className="space-y-4">
-                {EXECUTION_STAGES.map((stage) => (
-                  <div
-                    key={stage.step}
-                    className="flex items-start gap-3.5 p-3 rounded-xl bg-white/[0.04] border border-white/[0.07]"
-                  >
-                    <span className="font-heading text-xs font-bold text-purple-light bg-purple/15 border border-purple/30 rounded-lg px-2 py-1 shrink-0 mt-0.5">
-                      {stage.step}
-                    </span>
-                    <div>
-                      <h3 className="font-heading text-sm font-semibold text-white">
-                        {stage.title}
-                      </h3>
-                      <p className="text-xs text-slate-300 leading-relaxed mt-0.5">
-                        {stage.detail}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-3 gap-2.5 mt-6 pt-5 border-t border-white/10 text-center">
-                <div className="p-2.5 rounded-xl bg-white/[0.03]">
-                  <Target size={16} className="text-purple-light mx-auto mb-1" />
-                  <p className="text-[11px] font-medium text-slate-200">SMB &amp; Mid-Market</p>
-                </div>
-                <div className="p-2.5 rounded-xl bg-white/[0.03]">
-                  <MessageSquareText size={16} className="text-purple-light mx-auto mb-1" />
-                  <p className="text-[11px] font-medium text-slate-200">SPIN &amp; MEDDPICC</p>
-                </div>
-                <div className="p-2.5 rounded-xl bg-white/[0.03]">
-                  <Layers size={16} className="text-purple-light mx-auto mb-1" />
-                  <p className="text-[11px] font-medium text-slate-200">CRM Visibility</p>
-                </div>
+              {/* Navy Footer Strip */}
+              <div className="bg-navy-deep text-white px-6 py-5 border-t border-white/10">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-purple-light">
+                  Founder-Led Execution
+                </p>
+                <p className="font-heading text-base font-bold text-white mt-0.5">
+                  10 Years B2B Technology Sales
+                </p>
               </div>
             </div>
           </div>
