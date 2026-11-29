@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { AlertTriangle, Target, RotateCcw } from 'lucide-react';
 
 const W2_COSTS = [
@@ -97,10 +97,11 @@ function formatMonthsLabel(months) {
 
 function formatRampPhrase(months) {
   const rounded = Math.round(months * 100) / 100;
-  return `${rounded}-${rounded === 1 ? 'month' : 'months'} ramp`;
+  return `${rounded}-month ramp`;
 }
 
 export default function CostComparison() {
+  const contractBudgetInputRef = useRef(null);
   const [activeRole, setActiveRole] = useState('AE');
   const [stateByRole, setStateByRole] = useState(() => ({
     AE: { ...ROLE_DEFAULTS.AE },
@@ -524,6 +525,7 @@ export default function CostComparison() {
                     Hypothetical Contract {activeRole} Budget ($)
                   </label>
                   <input
+                    ref={contractBudgetInputRef}
                     id="calc-contract-total"
                     type="number"
                     min="0"
@@ -605,7 +607,18 @@ export default function CostComparison() {
                 </div>
 
                 {/* Dark Navy Contract Budget Card */}
-                <div className="rounded-2xl bg-[#0F1322] border border-[#1E263B] p-6 text-white">
+                <div
+                  onClick={() => contractBudgetInputRef.current?.focus()}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      contractBudgetInputRef.current?.focus();
+                    }
+                  }}
+                  className="rounded-2xl bg-[#0F1322] border border-[#1E263B] hover:border-[#7C3AED]/60 p-6 text-white transition cursor-pointer"
+                >
                   <p className="text-xs font-bold tracking-[0.12em] uppercase text-[#C4B5FD]">
                     HYPOTHETICAL CONTRACT {activeRole} BUDGET ({estimates.durationUpper})
                   </p>
@@ -615,7 +628,9 @@ export default function CostComparison() {
                       : 'Budget not entered'}
                   </p>
                   <p className="mt-2 text-xs text-[#94A3B8] leading-relaxed">
-                    Actual pricing is determined during discovery.
+                    {estimates.validBudget !== null
+                      ? 'Actual pricing is determined during discovery.'
+                      : 'Click here or enter a comparison budget on the left. Actual pricing is determined during discovery.'}
                   </p>
                 </div>
 

@@ -82,8 +82,10 @@ export default function Hero() {
             <div className="relative rounded-3xl bg-white border border-purple/25 shadow-[0_20px_60px_-15px_rgba(145,71,255,0.22),0_10px_30px_-15px_rgba(19,27,43,0.12)] overflow-hidden">
               <div className="relative aspect-[4/3.6] bg-gradient-to-b from-navy via-white to-white overflow-hidden">
                 <img
-                  src="/founder-hero.jpg"
+                  src="/founder-hero.webp"
                   alt="Mamoon — Founder of Remedi-X Solutions"
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover object-[50%_92%] scale-[1.34] origin-bottom"
                 />
                 {/* Subtle top-right purple atmospheric accent */}
@@ -96,7 +98,7 @@ export default function Hero() {
                   Founder-Led Execution
                 </p>
                 <p className="font-heading text-base font-bold text-white mt-0.5">
-                  10 Years B2B Technology Sales
+                  10 Years of Sales Experience.
                 </p>
               </div>
             </div>
